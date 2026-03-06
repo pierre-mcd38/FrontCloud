@@ -1,0 +1,36 @@
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'eu.gcr.io/$PROJECT_ID/games-frontend:latest'
+      - '-t'
+      - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
+      - '.'
+
+  # Push the image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/cloud-builders/run'
+    args:
+      - 'deploy'
+      - 'games-frontend'
+      - '--image'
+      - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
+      - '--region'
+      - 'europe-west1'
+      - '--platform'
+      - 'managed'
+      - '--port'
+      - '3001'
+      - '--allow-unauthenticated'
+      - '--set-env-vars'
+      - 'VITE_API_URL=https://my-nest-app-928838177334.europe-west1.run.app/games'
+
+images:
+  - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
