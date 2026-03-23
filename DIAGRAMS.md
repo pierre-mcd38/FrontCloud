@@ -35,7 +35,7 @@
 │  │  ┌────────────────────┐   ┌────────────────────┐   │  │
 │  │  │ Cloud Run Frontend │   │ Cloud Run Backend  │   │  │
 │  │  │ games-frontend     │   │ games-backend      │   │  │
-│  │  │ :3001              │   │ :8080              │   │  │
+│  │  │ :3001              │   │ :8081              │   │  │
 │  │  └────────────────────┘   └────────────────────┘   │  │
 │  │         ▲                           │               │  │
 │  │         │   API calls               │               │  │
@@ -218,7 +218,7 @@ games-frontend/
 |----------|-------|-------|
 | `VITE_API_URL` | `http://localhost:3000/games` | `https://games-backend-xxxxx.run.app/games` |
 | `FRONTEND_URL` | `http://localhost:3001` | `https://games-frontend-xxxxx.run.app` |
-| Port Backend | `3000` | `8080` (Cloud Run default, expose on 3001 via serve) |
+| Port Backend | `3000` | `8081` (Cloud Run default, expose on 3001 via serve) |
 | Port Frontend | `5173` | `3001` (Vite production serve) |
 
 ---

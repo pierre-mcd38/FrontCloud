@@ -114,7 +114,7 @@ function App() {
 
   return (
     <div className="container">
-      <h1>🎮 Games CRUD</h1>
+      <h1>🎮 Games CRUD test</h1>
 
       <form onSubmit={handleSubmit}>
         <input

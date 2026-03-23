@@ -1,36 +1,57 @@
 steps:
-  # Build the Docker image
+  # Étape 1: Construire l'image Docker
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'build'
       - '-t'
-      - 'eu.gcr.io/$PROJECT_ID/games-frontend:latest'
-      - '-t'
-      - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
+      - 'gcr.io/$PROJECT_ID/cloud-app-front:latest'
       - '.'
 
-  # Push the image to Container Registry
+  # Étape 2: Pusher l'image vers Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
-      - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
+      - 'gcr.io/$PROJECT_ID/cloud-app-front:latest'
 
-  # Deploy to Cloud Run
-  - name: 'gcr.io/cloud-builders/run'
+  # Étape 3: Déployer sur Cloud Run
+  - name: 'gcr.io/cloud-builders/gcloud'
     args:
+      - 'run'
       - 'deploy'
-      - 'games-frontend'
-      - '--image'
-      - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
-      - '--region'
-      - 'europe-west1'
-      - '--platform'
-      - 'managed'
-      - '--port'
-      - '3001'
-      - '--allow-unauthenticated'
-      - '--set-env-vars'
-      - 'VITE_API_URL=https://my-nest-app-928838177334.europe-west1.run.app/games'
+      - 'cloud-app-front'
+      - '--image=gcr.io/$PROJECT_ID/cloud-app-front:latest'
+      - '--region=europe-west1'
+      - '--platform=managed'
+      - '--port=8080'
+      - '--memory=256Mi'
+      - '--cpu=1'
+
+  # Étape 4: Configurer l'accès public IAM
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+      - 'run'
+      - 'services'
+      - 'add-iam-policy-binding'
+      - 'cloud-app-front'
+      - '--region=europe-west1'
+      - '--member=allUsers'
+      - '--role=roles/run.invoker'
+
+  # Étape 5: Smoke tests (vérifie que l'app répond)
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'smoke-test'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        URL=$$(gcloud run services describe cloud-app-front --region=europe-west1 --format="value(status.url)")
+        echo "Service URL: $${URL}"
+        curl -f --retry 5 --retry-delay 2 "$${URL}"
 
 images:
-  - 'eu.gcr.io/$PROJECT_ID/games-frontend:$SHORT_SHA'
+  - 'gcr.io/$PROJECT_ID/cloud-app-front:latest'
+
+timeout: '1800s'
+
+options:
+  logging: CLOUD_LOGGING_ONLY   

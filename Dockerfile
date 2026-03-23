@@ -22,7 +22,7 @@ RUN npm install -g serve
 
 COPY --from=builder /app/dist ./dist
 
-EXPOSE 3001
+EXPOSE 8080
 
-# Serve the app on port 3001
-CMD ["serve", "-s", "dist", "-l", "3001"]
+# Serve the app on Cloud Run using the PORT env variable (fallback to 8080)
+CMD ["sh", "-c", "serve -s dist -l ${PORT:-8080}"]
